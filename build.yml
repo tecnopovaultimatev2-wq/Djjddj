@@ -1,0 +1,19 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Unzip and build
+        run: |
+          for z in Xyro*.zip; do unzip -o "$z"; done
+          for pom in */pom.xml; do mvn -B package -f "$pom"; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: plugins
+          path: '*/target/*.jar'
